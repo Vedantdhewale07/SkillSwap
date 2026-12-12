@@ -1,0 +1,5 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org"><body>
+<nav th:fragment="nav" class="navbar"><a class="brand" href="/">SkillSwap<span>.</span></a>
+<div class="navlinks"><a href="/dashboard">Dashboard</a><a href="/admin/users">Users</a>
+<form th:action="@{/logout}" method="post"><button class="navbtn">Logout</button></form></div></nav>
+</body></html>

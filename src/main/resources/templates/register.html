@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join SkillSwap</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="auth-bg">
+
+<a class="brand auth-brand" th:href="@{/}">
+    SkillSwap<span>.</span>
+</a>
+
+<main class="auth-card">
+
+    <div class="eyebrow">START SOMETHING NEW</div>
+
+    <h1>Create account</h1>
+
+    <p class="muted">
+        One community. Endless skills to exchange.
+    </p>
+
+    <!-- Registration Error -->
+    <div class="alert"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <!-- Registration Success -->
+    <div class="success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <!-- Registration Form -->
+    <form method="post" th:action="@{/register}">
+
+        <label>Full name</label>
+
+        <input
+                type="text"
+                name="fullName"
+                required
+                maxlength="100"
+                placeholder="Your name">
+
+        <label>Email address</label>
+
+        <input
+                type="email"
+                name="email"
+                required
+                maxlength="150"
+                placeholder="you@example.com">
+
+        <label>Password</label>
+
+        <input
+                type="password"
+                name="password"
+                minlength="8"
+                required
+                placeholder="At least 8 characters">
+
+        <button type="submit" class="btn full">
+            Create account →
+        </button>
+
+    </form>
+
+    <p class="form-foot">
+        Already registered?
+        <a th:href="@{/login}">Sign in</a>
+    </p>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | SkillSwap</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="auth-bg">
+
+<a class="brand auth-brand" th:href="@{/}">
+    SkillSwap<span>.</span>
+</a>
+
+<main class="auth-card">
+
+    <div class="eyebrow">WELCOME BACK</div>
+
+    <h1>Sign in</h1>
+
+    <p class="muted">
+        Continue your learning journey.
+    </p>
+
+    <!-- Login error -->
+    <div class="alert" th:if="${param.error}">
+        Invalid email or password.
+    </div>
+
+    <!-- Registration success message -->
+    <div class="success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <!-- Login Form -->
+    <form method="post" th:action="@{/login}">
+
+        <label>Email address</label>
+
+        <input
+                name="username"
+                type="email"
+                required
+                placeholder="you@example.com">
+
+        <label>Password</label>
+
+        <input
+                name="password"
+                type="password"
+                required
+                placeholder="Your password">
+
+        <button type="submit" class="btn full">
+            Login →
+        </button>
+
+    </form>
+
+    <p class="form-foot">
+        New to SkillSwap?
+        <a th:href="@{/register}">Create an account</a>
+    </p>
+
+</main>
+
+</body>
+</html>

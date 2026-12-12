@@ -1,0 +1,364 @@
+
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard · SkillSwap</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="app-bg">
+
+<div th:replace="~{fragments :: nav}"></div>
+
+<main class="container">
+
+    <!-- Welcome Section -->
+    <div class="page-head">
+        <div>
+            <div class="eyebrow">YOUR LEARNING SPACE</div>
+            <h1>
+                Welcome,
+                <span th:text="${user.fullName}">there</span> 👋
+            </h1>
+            <p class="muted">
+                Build your skills by sharing what you know.
+            </p>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="alert"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <div class="success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats">
+
+        <div class="stat">
+            <small>Skills offered</small>
+            <b th:text="${#lists.size(offers)}">0</b>
+        </div>
+
+        <div class="stat">
+            <small>Skills to learn</small>
+            <b th:text="${#lists.size(wants)}">0</b>
+        </div>
+
+        <div class="stat">
+            <small>Skill matches</small>
+            <b th:text="${#lists.size(matches)}">0</b>
+        </div>
+
+        <div class="stat">
+            <small>Sessions</small>
+            <b th:text="${#lists.size(bookings)}">0</b>
+        </div>
+
+    </div>
+
+    <!-- Skill Management -->
+    <section class="panel">
+
+        <div class="section-title">
+            <div>
+                <h2>Your skills</h2>
+                <p class="muted">
+                    Tell the community what you can teach
+                    and what you want to learn.
+                </p>
+            </div>
+        </div>
+
+        <!-- Add Skill Form -->
+        <form class="skill-form"
+              method="post"
+              th:action="@{/skills/add}">
+
+            <select name="skillId" required>
+                <option value="">Choose a skill</option>
+
+                <option th:each="s : ${skills}"
+                        th:value="${s.id}"
+                        th:text="${s.name}">
+                </option>
+            </select>
+
+            <select name="type" required>
+                <option value="OFFER">I can teach</option>
+                <option value="LEARN">I want to learn</option>
+            </select>
+
+            <select name="level" required>
+                <option>Beginner</option>
+                <option selected>Intermediate</option>
+                <option>Advanced</option>
+            </select>
+
+            <button type="submit" class="btn">
+                Add skill
+            </button>
+
+        </form>
+
+        <!-- Offered and Wanted Skills -->
+        <div class="skill-columns">
+
+            <div>
+                <h3>Offering</h3>
+
+                <div class="chips">
+
+                    <span class="chip"
+                          th:each="s : ${offers}">
+
+                        <span th:text="${s.skill.name}"></span>
+                        ·
+                        <span th:text="${s.level}"></span>
+
+                        <form method="post"
+                              th:action="@{'/skills/remove/' + ${s.id}}">
+
+                            <button type="submit" class="x">
+                                ×
+                            </button>
+
+                        </form>
+
+                    </span>
+
+                </div>
+            </div>
+
+            <div>
+                <h3>Want to learn</h3>
+
+                <div class="chips">
+
+                    <span class="chip light"
+                          th:each="s : ${wants}">
+
+                        <span th:text="${s.skill.name}"></span>
+                        ·
+                        <span th:text="${s.level}"></span>
+
+                        <form method="post"
+                              th:action="@{'/skills/remove/' + ${s.id}}">
+
+                            <button type="submit" class="x">
+                                ×
+                            </button>
+
+                        </form>
+
+                    </span>
+
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Skill Matches -->
+    <section class="panel">
+
+        <h2>Your matches</h2>
+
+        <p class="muted">
+            A match means you can teach something they want
+            and they can teach something you want.
+        </p>
+
+        <div class="empty"
+             th:if="${#lists.isEmpty(matches)}">
+
+            No mutual matches yet.
+            Add both offered and requested skills
+            to discover people.
+
+        </div>
+
+        <div class="match-card"
+             th:each="m : ${matches}">
+
+            <div>
+                <b th:text="${m.other(user).fullName}">
+                    Member
+                </b>
+
+                <p th:text="${m.other(user).email}">
+                    email
+                </p>
+
+                <small>Mutual skill match</small>
+            </div>
+
+            <span class="status">MATCHED</span>
+
+        </div>
+
+    </section>
+
+    <!-- Session Bookings -->
+    <section class="panel">
+
+        <h2>Session bookings</h2>
+
+        <div class="empty"
+             th:if="${#lists.isEmpty(bookings)}">
+
+            No sessions yet.
+            Your confirmed and requested sessions
+            will appear here.
+
+        </div>
+
+        <div class="booking"
+             th:each="b : ${bookings}">
+
+            <div>
+
+                <b th:text="${b.skill.name}">
+                    Skill
+                </b>
+
+                <p th:text="${b.topic}">
+                    Topic
+                </p>
+
+                <small th:text="${#temporals.format(
+                    b.startTime,
+                    'dd MMM yyyy, hh:mm a'
+                )}">
+                </small>
+
+                <small>
+                    · Mentor:
+                    <span th:text="${b.mentor.fullName}"></span>
+                </small>
+
+            </div>
+
+            <div>
+
+                <span class="status"
+                      th:text="${b.status}">
+                </span>
+
+                <!-- Accept Booking -->
+                <form
+                        th:if="${b.mentor.id == user.id and b.status == 'PENDING'}"
+                        method="post"
+                        th:action="@{'/sessions/' + ${b.id} + '/status'}">
+
+                    <input type="hidden"
+                           name="status"
+                           value="ACCEPTED">
+
+                    <button type="submit" class="btn small">
+                        Accept
+                    </button>
+
+                </form>
+
+                <!-- Reject Booking -->
+                <form
+                        th:if="${b.mentor.id == user.id and b.status == 'PENDING'}"
+                        method="post"
+                        th:action="@{'/sessions/' + ${b.id} + '/status'}">
+
+                    <input type="hidden"
+                           name="status"
+                           value="REJECTED">
+
+                    <button type="submit" class="btn-outline small">
+                        Reject
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Book Learning Session -->
+    <section class="panel">
+
+        <h2>Book a learning session</h2>
+
+        <p class="muted">
+            Choose a mentor who offers a skill
+            you have requested.
+        </p>
+
+        <form class="booking-form"
+              method="post"
+              th:action="@{/sessions/book}">
+
+            <label>Mentor user ID</label>
+
+            <input type="number"
+                   name="mentorId"
+                   required
+                   min="1"
+                   placeholder="Ask the mentor for their user ID">
+
+            <label>Skill</label>
+
+            <select name="skillId" required>
+
+                <option value="">
+                    Select requested skill
+                </option>
+
+                <option th:each="s : ${wants}"
+                        th:value="${s.skill.id}"
+                        th:text="${s.skill.name}">
+                </option>
+
+            </select>
+
+            <label>Date and time</label>
+
+            <input type="datetime-local"
+                   name="startTime"
+                   required>
+
+            <label>Duration (minutes)</label>
+
+            <input type="number"
+                   name="duration"
+                   value="60"
+                   min="15"
+                   max="240">
+
+            <label>Session topic</label>
+
+            <input name="topic"
+                   required
+                   maxlength="200"
+                   placeholder="What would you like to learn?">
+
+            <button type="submit" class="btn">
+                Request session
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>
